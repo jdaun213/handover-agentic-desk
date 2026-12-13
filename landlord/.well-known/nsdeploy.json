@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hanbit_office",
+      "front_man": "office_assistant",
+      "aliases": [
+        "hanbit_office",
+        "office_assistant"
+      ],
+      "url": "hanbit_office"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

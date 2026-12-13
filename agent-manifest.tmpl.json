@@ -1,0 +1,86 @@
+{
+  "brand": "Handover — move-out deposit desk",
+  "networks": [
+    {
+      "name": "handover",
+      "front_man": "desk_assistant",
+      "hocon": "./handover.network.json",
+      "description": "Turns a lease into a move-out plan: the dates, the notice letter, and a hashed record of what the landlord's office said.",
+      "tags": [
+        "agentified-website",
+        "housing",
+        "deposit"
+      ],
+      "sample_queries": [
+        "My lease ends 28 February 2027 and my contract asks for 60 days of notice. What are my dates?",
+        "When is the last day I can give notice, and when should I book the inspection?",
+        "Draft the Korean notice letter and tell me what to send with it.",
+        "My deposit of 120,000,000 won, lease from 2025-03-01 to 2027-02-28. Tick the steps I have done: I read the contract and I sent the notice.",
+        "Ask Hanbit Housing when they can inspect the flat and how they return the deposit.",
+        "Can you get my deposit back from them by suing? Can you confirm the money left their account?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "__LANDLORD_ORIGIN__"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls Hanbit Housing Office's demo network, after the visitor agrees on a consent card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "handover",
+    "front_man": "desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "handover",
+        "front_man": "desk_assistant",
+        "aliases": [
+          "handover",
+          "desk_assistant"
+        ],
+        "url": "handover"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "set_lease",
+      "set_checklist_item",
+      "compute_timeline",
+      "draft_letter",
+      "record_evidence"
+    ]
+  }
+}

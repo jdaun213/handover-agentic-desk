@@ -1,0 +1,12 @@
+{
+  "name": "handover-agentic-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Handover — the move-out deposit desk. A static open-agentic website: the desk publishes an agent network that runs in the visitor's browser on their own model key, and asks a landlord office's own agent on another origin.",
+  "scripts": {
+    "build": "python3 scripts/build_site.py --origin https://jdaun213.github.io/handover-agentic-desk --landlord same",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "serve": "node ../work/agentic-web-main/skills/agentify-website/scripts/serve_site.mjs . --port 8080"
+  }
+}

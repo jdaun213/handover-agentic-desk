@@ -1,0 +1,23 @@
+.policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+
+.policy-grid article { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+
+.policy-grid h3 { font-size: 1.02rem; margin-bottom: 6px; }
+.policy-grid p { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin: 14px 0; }
+
+.slot {
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.slot:hover { border-color: var(--accent); }
+.slot.taken { color: var(--ink-soft); background: #f1ece2; cursor: not-allowed; text-decoration: line-through; }

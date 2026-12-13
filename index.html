@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handover — the move-out deposit desk</title>
+  <meta name="description" content="A move-out plan built from your own lease: the dates, the notice letter, and a hashed record of what the other side said. An open agentic website: its agent runs in your browser on your own model key.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./">
+      <span class="mark" aria-hidden="true">H</span>
+      <span>Handover</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#lease">Lease</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#letter">Letter</a>
+      <a href="#record">Record</a>
+      <a href="#assistant">Assistant</a>
+    </nav>
+    <span class="badge" title="This site publishes an agent network that any other agentic website can call.">open agentic website</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">보증금, 제때 돌려받기 · move-out deposits, in order</p>
+      <h1>Your deposit, coming back.</h1>
+      <p class="lede">
+        Handover turns the lease you already signed into a move-out plan: every date counted from
+        your own end date, a notice letter in Korean and English, and a hashed record of what the
+        other side told you. Your lease stays in this browser. There is no account and no server.
+      </p>
+      <div class="hero-actions">
+        <a class="button primary" href="#lease">Start with your lease</a>
+        <a class="button" href="#assistant">Ask the assistant</a>
+      </div>
+      <p class="hero-note">Two agents, two websites, one question: this desk's assistant can ask the landlord's own agent for the inspection and the return plan.</p>
+    </section>
+
+    <section id="lease" class="panel" aria-labelledby="lease-heading">
+      <div class="panel-head">
+        <h2 id="lease-heading">1 · Your lease</h2>
+        <p id="today-line" class="muted"></p>
+      </div>
+      <form id="lease-form" class="grid" novalidate>
+        <label class="field">
+          <span>Deposit</span>
+          <input id="deposit" name="deposit" inputmode="numeric" autocomplete="off" placeholder="120000000">
+          <small id="deposit-hint" class="muted"></small>
+        </label>
+        <label class="field">
+          <span>Currency</span>
+          <select id="currency" name="currency">
+            <option value="KRW">KRW — Korean won</option>
+            <option value="USD">USD — US dollar</option>
+            <option value="EUR">EUR — euro</option>
+            <option value="JPY">JPY — Japanese yen</option>
+            <option value="GBP">GBP — pound sterling</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Lease start</span>
+          <input id="start" name="start" type="date" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Lease end</span>
+          <input id="end" name="end" type="date" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Notice period, days</span>
+          <input id="notice-days" name="notice-days" inputmode="numeric" autocomplete="off" placeholder="30">
+        </label>
+        <label class="field">
+          <span>Deposit return, days after handover</span>
+          <input id="return-days" name="return-days" inputmode="numeric" autocomplete="off" placeholder="7">
+        </label>
+        <label class="field">
+          <span>Premises <em>(optional)</em></span>
+          <input id="unit" name="unit" maxlength="80" autocomplete="off" placeholder="204-1402, Hanbit Villa">
+        </label>
+        <label class="field">
+          <span>Landlord or office <em>(optional)</em></span>
+          <input id="landlord" name="landlord" maxlength="80" autocomplete="off" placeholder="Name on the contract">
+        </label>
+        <div class="form-actions">
+          <button class="button primary" type="submit">Save lease</button>
+          <button class="button quiet" id="clear-all" type="button">Clear this browser</button>
+          <span id="lease-status" class="muted" role="status">No lease saved yet.</span>
+        </div>
+        <p class="fineprint">
+          The notice period and the return period come from your contract, not from this site.
+          Handover never guesses a rule of law: it counts the days you give it and names the public
+          office where a person answers for free.
+        </p>
+      </form>
+    </section>
+
+    <section id="timeline" class="panel" aria-labelledby="timeline-heading">
+      <div class="panel-head">
+        <h2 id="timeline-heading">2 · The timeline</h2>
+        <p id="timeline-summary" class="muted"></p>
+      </div>
+      <div class="timeline">
+        <div class="row head" aria-hidden="true">
+          <span class="when">When</span><span class="what">What</span><span class="date">Date</span><span class="note">Why</span>
+        </div>
+        <div id="timeline-body" class="timeline-body"></div>
+        <p id="timeline-empty" class="empty">Enter your lease and the dates appear here, counted from the end date you give.</p>
+      </div>
+    </section>
+
+    <section id="checklist" class="panel" aria-labelledby="checklist-heading">
+      <div class="panel-head">
+        <h2 id="checklist-heading">3 · The checklist</h2>
+        <p id="checklist-count" class="muted">0 of 8 done</p>
+      </div>
+      <p class="muted section-note">Eight steps between today and the deposit landing back in your account. Tick them here, or ask the assistant to tick one.</p>
+      <div id="checklist-list" class="checklist"></div>
+    </section>
+
+    <section id="letter" class="panel" aria-labelledby="letter-heading">
+      <div class="panel-head">
+        <h2 id="letter-heading">4 · The letter</h2>
+        <p id="letter-status" class="muted">Drafted from your own dates and amounts. Nothing is sent for you.</p>
+      </div>
+      <div class="letter-controls">
+        <fieldset class="lang">
+          <legend>Language</legend>
+          <label><input type="radio" name="letter-lang" id="letter-lang-ko" checked> 한국어</label>
+          <label><input type="radio" name="letter-lang" id="letter-lang-en"> English</label>
+        </fieldset>
+        <button class="button primary" id="letter-notice" type="button">Notice of lease end</button>
+        <button class="button" id="letter-followup" type="button">Follow-up after the return date</button>
+        <button class="button quiet" id="letter-copy" type="button">Copy</button>
+        <button class="button quiet" id="letter-download" type="button">Download .txt</button>
+      </div>
+      <pre id="letter-output" class="letter">Your letter appears here once you generate it.</pre>
+    </section>
+
+    <section id="other-side" class="panel accent" aria-labelledby="other-side-heading">
+      <div class="panel-head">
+        <h2 id="other-side-heading">5 · Ask the other side</h2>
+        <p id="other-side-ready" class="muted">Save a lease to give the question a date.</p>
+      </div>
+      <p id="other-side-note"></p>
+      <div class="hero-actions">
+        <button class="button primary" id="ask-office" type="button">Put the question in the chat</button>
+        <a class="button quiet" href="landlord/" target="_blank" rel="noopener">Open the landlord's page</a>
+      </div>
+      <p class="fineprint">
+        The office below is a demo landlord with its own agentic page. When the assistant asks it,
+        a consent card names the address and the exact request first. The request carries the
+        handover date, never your deposit, your name or your account.
+      </p>
+    </section>
+
+    <section id="record" class="panel" aria-labelledby="record-heading">
+      <div class="panel-head">
+        <h2 id="record-heading">6 · The record</h2>
+        <p id="record-count" class="muted">No entries yet.</p>
+      </div>
+      <div id="record-list" class="record"></div>
+      <div class="hero-actions">
+        <button class="button" id="verify-chain" type="button">Verify the chain</button>
+        <button class="button quiet" id="export-record" type="button">Export JSON</button>
+      </div>
+      <p class="fineprint">
+        Each line is hashed together with the line before it, in this browser, with the Web Crypto
+        API. Change one entry and the chain check says which one. Export the file and send it to
+        yourself before you need it: clearing this browser clears the record.
+      </p>
+    </section>
+
+    <section id="assistant" class="panel assistant-panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Handover</h2>
+      <p>Ask about your dates, tick a step, draft the letter, or ask the landlord's office for its inspection and return plan.</p>
+      <p class="assistant-note">
+        The assistant runs in your browser. Your messages and the page's own data go to the model
+        provider you choose in the settings below, on your own key: this site pays for no model
+        calls and keeps no log. You confirm anything that cannot be undone before it happens.
+      </p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Handover</strong> · a static site with no server and no account. Its agent network is published at <code>handover.network.json</code>, and any other agentic website may call its reads through <code>bridge/action-bridge.html</code>.</p>
+    <p class="muted">Built for the Cognizant Open Agentic Web Challenge. The landlord office next door is a demo, with fictional policy and building.</p>
+  </footer>
+</body>
+</html>

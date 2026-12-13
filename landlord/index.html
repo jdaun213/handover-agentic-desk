@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hanbit Housing Office — demo landlord</title>
+  <meta name="description" content="A demo landlord office with its own published agent: inspection slots in the last week of a lease, and how the deposit is returned.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="stylesheet" href="landlord.css">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="../">
+      <span class="mark" aria-hidden="true">H</span>
+      <span>Hanbit Housing Office</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#policy">Policy</a>
+      <a href="#slots">Inspection slots</a>
+      <a href="#assistant">Assistant</a>
+      <a href="../">Tenant desk</a>
+    </nav>
+    <span class="badge">demo landlord · open agentic website</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">임대사무소 · one small office, its own agent</p>
+      <h1>What this office promises, in public.</h1>
+      <p class="lede">
+        Hanbit Housing Office publishes the rules it actually works to: when an inspection happens,
+        what can be deducted, and when the deposit goes back. Its own agent answers any tenant's
+        assistant from this page, so a renter never has to phone during office hours to find out.
+      </p>
+      <p class="hero-note" id="office-hours"></p>
+    </section>
+
+    <section id="policy" class="panel" aria-labelledby="policy-heading">
+      <div class="panel-head">
+        <h2 id="policy-heading">Published policy</h2>
+        <p id="office-building" class="muted"></p>
+      </div>
+      <div class="policy-grid">
+        <article>
+          <h3>Inspections</h3>
+          <p id="policy-inspections"></p>
+        </article>
+        <article>
+          <h3>Deductions</h3>
+          <p id="policy-deductions"></p>
+        </article>
+        <article>
+          <h3>Deposit return</h3>
+          <p id="policy-return"></p>
+        </article>
+      </div>
+      <p class="fineprint">Fictional building, fictional phone number, real protocol: another site's agent reads this same text before its visitor agrees to anything.</p>
+    </section>
+
+    <section id="slots" class="panel" aria-labelledby="slots-heading">
+      <div class="panel-head">
+        <h2 id="slots-heading">Inspection slots</h2>
+        <p id="slot-status" class="muted">Enter the lease end date to see the inspection slots for the last week.</p>
+      </div>
+      <form id="booking-form" class="grid" novalidate>
+        <label class="field">
+          <span>Lease end</span>
+          <input id="handover-date" name="handover-date" type="date" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Flat</span>
+          <input id="premises" name="premises" maxlength="80" autocomplete="off" placeholder="204-1402, Hanbit Villa">
+        </label>
+        <div class="form-actions">
+          <button class="button" id="find-slots" type="button">Find slots</button>
+          <button class="button primary" type="submit">Request this slot</button>
+          <span id="booking-status" class="muted" role="status"></span>
+        </div>
+      </form>
+      <div id="slot-list" class="slots"></div>
+      <p id="booked-line" class="muted"></p>
+      <p class="fineprint">This demo office has no server: a booking is kept in this browser, and the reference it returns is a demo reference.</p>
+    </section>
+
+    <section id="assistant" class="panel assistant-panel" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the office</h2>
+      <p>Ask what is free in the last week of a lease, what can be deducted, or when the deposit goes back.</p>
+      <p class="assistant-note">
+        The assistant runs in your browser on the model key you choose below. Another site's assistant
+        can ask this office's agent the same questions after its visitor approves a consent card, and
+        this page never learns who they are.
+      </p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Hanbit Housing Office</strong> · a demo landlord built for the <a href="../">Handover</a> move-out desk. Its agent network is published at <code>hanbit_office.network.json</code>.</p>
+  </footer>
+</body>
+</html>

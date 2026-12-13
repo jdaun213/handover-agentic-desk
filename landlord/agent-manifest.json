@@ -1,0 +1,79 @@
+{
+  "brand": "Hanbit Housing Office",
+  "networks": [
+    {
+      "name": "hanbit_office",
+      "front_man": "office_assistant",
+      "hocon": "./hanbit_office.network.json",
+      "description": "A small landlord office answers in public when it inspects, what it deducts and when it returns the deposit, and books an inspection slot.",
+      "tags": [
+        "agentified-website",
+        "housing",
+        "landlord"
+      ],
+      "sample_queries": [
+        "When can you inspect flat 204-1402? The lease ends 2027-02-28.",
+        "What can you deduct from a deposit, and on what evidence?",
+        "Book the 10:00 slot on the Wednesday for 204-1402.",
+        "Do you return the deposit before or after the tenant answers the deductions?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only: this office calls no other site."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanbit_office",
+    "front_man": "office_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanbit_office",
+        "front_man": "office_assistant",
+        "aliases": [
+          "hanbit_office",
+          "office_assistant"
+        ],
+        "url": "hanbit_office"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_office_policy",
+      "list_inspection_slots",
+      "request_slot"
+    ]
+  }
+}
