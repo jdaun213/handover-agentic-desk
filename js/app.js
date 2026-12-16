@@ -483,11 +483,18 @@ export class DeskPage {
       }
       if (empty) empty.hidden = Boolean(timeline.ok);
     }
+    // The timeline summary names the date that actually binds: if the contract asks for a
+    // short notice period, the statutory window closes earlier and that is the date to keep.
+    const planForSummary = lease ? noticePlan(lease, today) : { ok: false };
+    const statuteNote =
+      planForSummary.ok && planForSummary.contractIsLater
+        ? ` The statute binds earlier: your notice is due by ${planForSummary.bindingLong}.`
+        : "";
     setText(
       "timeline-summary",
       timeline.ok
         ? timeline.daysToEnd >= 0
-          ? `${timeline.daysToEnd} days to the end of the lease. Notice is due by ${timeline.noticeDeadline}.`
+          ? `${timeline.daysToEnd} days to the end of the lease. Notice is due by ${timeline.noticeDeadline}.${statuteNote}`
           : `The lease ended ${Math.abs(timeline.daysToEnd)} days ago. The deposit was due by ${timeline.returnDue}.`
         : "Enter your lease and the dates appear here, counted from the end date you give.",
     );
