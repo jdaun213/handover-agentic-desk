@@ -264,3 +264,20 @@ test("the record tool needs a kind and a label", async () => {
   // model sees as "Invalid arguments".
   assert.ok(receipt.status === "refused" || receipt.result?.ok === false, JSON.stringify(receipt));
 });
+
+test("the timeline summary names the statutory date when the contract's deadline lands later", () => {
+  const page = new DeskPage();
+  // A 30-day contract clause on a lease ending 2027-02-28 falls on 2027-01-29, after the
+  // statutory window closes on 2026-12-28, so the summary has to say which date binds.
+  saveLease(page);
+  const short = document.getElementById("timeline-summary").textContent;
+  assert.match(short, /Notice is due by 2027-01-29/);
+  assert.match(short, /The statute binds earlier: your notice is due by Mon, 28 Dec 2026/);
+
+  // A 90-day clause falls before the window closes, so no correction belongs in the summary.
+  page.setLease({ ...LEASE, noticeDays: 90 });
+  const long = document.getElementById("timeline-summary").textContent;
+  assert.match(long, /Notice is due by 2026-11-30/);
+  assert.doesNotMatch(long, /The statute binds earlier/);
+  page.setLease(LEASE);
+});
