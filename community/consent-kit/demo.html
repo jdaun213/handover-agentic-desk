@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>consent-kit — what leaves the page</title>
+  <style>
+    :root { --ink:#1b1a17; --soft:#4b4740; --line:#e0d7c8; --paper:#f7f3ec; --accent:#9a3412; }
+    body { margin:0; padding:40px 20px; background:var(--paper); color:var(--ink);
+           font:16px/1.55 ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 780px; margin: 0 auto; }
+    h1 { font: 600 1.6rem/1.2 ui-serif, Georgia, serif; margin: 0 0 6px; }
+    p { color: var(--soft); }
+    section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin:18px 0; }
+    h2 { font:600 1rem/1.3 ui-serif, Georgia, serif; margin:0 0 8px; }
+    .buttons { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+    button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line);
+             background:var(--paper); color:var(--ink); cursor:pointer; }
+    button:hover { border-color: var(--accent); }
+    pre { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:12px;
+          font-size:.82rem; overflow:auto; white-space:pre-wrap; }
+    .card { border-left:3px solid var(--accent); padding:10px 12px; background:#fffdf8; border-radius:8px; }
+    .bad { border-left-color:#b4232c; background:#fbeaeb; color:#7c2d12; }
+    .good { border-left-color:#1f6f4a; background:#eef4ee; color:#1f4d33; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size:.86em; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>consent-kit</h1>
+  <p>A fake visitor record on the left of the allowlist, an agent request on the right. Every
+     request below is built by the same module the Handover desk uses.</p>
+
+  <section>
+    <h2>The record this page holds</h2>
+    <pre id="source"></pre>
+  </section>
+
+  <section>
+    <h2>1 · A narrow allowlist</h2>
+    <p>Only the move-out date, the premises and the question may leave.</p>
+    <div class="buttons">
+      <button data-case="narrow">Build the request</button>
+    </div>
+    <div id="out-1"></div>
+  </section>
+
+  <section>
+    <h2>2 · Ask for the deposit too</h2>
+    <p>The same source, with the deposit added to the allowlist. The audit refuses it.</p>
+    <div class="buttons">
+      <button data-case="deposit">Build the request</button>
+    </div>
+    <div id="out-2"></div>
+  </section>
+
+  <section>
+    <h2>3 · A field with a sensitive-looking name</h2>
+    <p><code>siteName</code> matches the rule, so it is refused unless the exception is declared
+       — and then the exception appears on the request.</p>
+    <div class="buttons">
+      <button data-case="declare">Declare the exception</button>
+    </div>
+    <div id="out-3"></div>
+  </section>
+</main>
+
+<script type="module">
+  import { createRequest, describeRequest, previewJSON } from "./consent-kit.js";
+
+  const source = {
+    moveOutDate: "2027-02-28",
+    premises: "204-1402, Hanbit Villa",
+    question: "When can we inspect, and when is the deposit returned?",
+    deposit: 120000000,
+    landlord: "Hanbit Housing Office",
+    account: "110-123-456789",
+    email: "tenant@example.com",
+  };
+  document.getElementById("source").textContent = JSON.stringify(source, null, 2);
+
+  const cases = {
+    narrow: { allowlist: ["moveOutDate", "premises", "question"] },
+    deposit: { allowlist: ["moveOutDate", "premises", "deposit"] },
+    declare: { allowlist: ["siteName"], source: { siteName: "Handover" }, sensitiveExceptions: ["siteName"] },
+  };
+
+  function render(target, result) {
+    const { ok, request, audit } = result;
+    target.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = `card ${ok ? "good" : "bad"}`;
+    card.textContent = ok
+      ? describeRequest(request)
+      : `Refused — ${audit.violations.map((v) => `${v.rule} (${v.detail})`).join(", ")}`;
+    const preview = document.createElement("pre");
+    preview.textContent = previewJSON(request.payload);
+    target.append(card, preview);
+  }
+
+  for (const button of document.querySelectorAll("button[data-case]")) {
+    button.addEventListener("click", () => {
+      const spec = cases[button.dataset.case];
+      const output = document.getElementById(`out-${button.dataset.case === "narrow" ? 1 : button.dataset.case === "deposit" ? 2 : 3}`);
+      render(output, createRequest({
+        host: "Hanbit Housing Office",
+        action: "inspection_and_return_plan",
+        purpose: "Book the move-out inspection.",
+        source: spec.source || source,
+        allowlist: spec.allowlist,
+        sensitiveExceptions: spec.sensitiveExceptions,
+      }));
+    });
+  }
+</script>
+</body>
+</html>

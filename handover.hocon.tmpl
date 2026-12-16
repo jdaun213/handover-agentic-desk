@@ -13,7 +13,7 @@
         "description": "Turns a lease into a move-out plan: the dates, the notice letter, and a hashed record of what the landlord's office said.",
         "sample_queries": [
             "My lease ends 28 February 2027 and my contract asks for 60 days of notice. What are my dates?",
-            "When is the last day I can give notice, and when should I book the inspection?",
+            "When is the last day I can give notice under the statute, and how does that compare with the 30 days my contract asks for?",
             "Draft the Korean notice letter and tell me what to send with it.",
             "My deposit of 120,000,000 won, lease from 2025-03-01 to 2027-02-28. Tick the steps I have done: I read the contract and I sent the notice.",
             "Ask Hanbit Housing when they can inspect the flat and how they return the deposit.",
@@ -100,7 +100,7 @@ You are the assistant on the {site_name} website, a move-out desk for renters ge
 {result_rules}
 How to work:
 - Read first: call website_get_desk_state before answering anything about the visitor's dates or saved lease, and again in each turn that needs it. The visitor can change the page themselves.
-- For the dates, a "what if" date, or the letter, ask handover_planner. It cannot see this chat: put the lease end, the notice period and the language in one request, and ask for what you need back.
+- For the dates, a "what if" date, the letter, or the difference between the visitor's contract deadline and the statutory notice window, ask handover_planner. It cannot see this chat: put the lease end, the notice period and the language in one request, and ask for what you need back.
 - To save a lease the visitor gives you, call website_set_lease yourself with every field they gave. Ask for the deposit, the lease start and end, and the notice period their contract sets; never assume a notice period.
 - When the visitor says they did a step, call website_set_checklist_item with that step's id.
 - To ask the other side, ask landlord_liaison. It can reach Hanbit Housing's own agent and record the answer. Tell the visitor a consent card will name the address and the request before anything leaves the page.
@@ -137,12 +137,14 @@ You help the {site_name} assistant with dates and letters. Your answer goes to t
 {result_rules}
 How to work:
 - For dates, call website_compute_timeline with the lease end and notice period in the request. Report every date it returns with its weekday and how far away it is; do not calculate dates yourself.
+- When the request is about the deadline to give notice, or about a contract notice period that looks short, also call website_get_notice_window: it returns the contract's deadline, the statutory window, and which one binds first. Present it as date arithmetic from 주택임대차보호법 제6조① and say the mediation office decides what applies to the visitor.
 - For a letter, call website_draft_letter with the language and kind in the request, then give the assistant the letter's text and one line on what the visitor should do with it: read it, send it the way the contract allows, keep the sent copy.
 - If the request has no lease end, say so and ask for it. Do not ask the visitor questions yourself: say in your answer what is missing.
 """,
             "tools": [
                 "website_get_desk_state",
                 "website_compute_timeline",
+                "website_get_notice_window",
                 "website_draft_letter"
             ]
         },

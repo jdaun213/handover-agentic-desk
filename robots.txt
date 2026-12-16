@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jdaun213.github.io/handover-agentic-desk/sitemap.xml

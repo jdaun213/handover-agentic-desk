@@ -13,7 +13,7 @@
       ],
       "sample_queries": [
         "My lease ends 28 February 2027 and my contract asks for 60 days of notice. What are my dates?",
-        "When is the last day I can give notice, and when should I book the inspection?",
+        "When is the last day I can give notice under the statute, and how does that compare with the 30 days my contract asks for?",
         "Draft the Korean notice letter and tell me what to send with it.",
         "My deposit of 120,000,000 won, lease from 2025-03-01 to 2027-02-28. Tick the steps I have done: I read the contract and I sent the notice.",
         "Ask Hanbit Housing when they can inspect the flat and how they return the deposit.",
@@ -79,6 +79,7 @@
       "set_lease",
       "set_checklist_item",
       "compute_timeline",
+      "get_notice_window",
       "draft_letter",
       "record_evidence"
     ]

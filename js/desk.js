@@ -107,6 +107,104 @@ export function dayToISO(day) {
 }
 
 /**
+ * Move a date back by whole calendar months, keeping its day where the month allows.
+ *
+ * August 31 minus six months is the end of February, not March 3.
+ *
+ * :param iso: A date string.
+ * :param months: Whole months to subtract.
+ * :return: { ok: true, iso } or { ok: false, reason }.
+ */
+export function shiftMonthsBack(iso, months) {
+  const parsed = parseDay(iso);
+  if (!parsed.ok) {
+    return { ok: false, reason: parsed.reason };
+  }
+  const fromStart = parsed.year * 12 + (parsed.month - 1) - Number(months);
+  const year = Math.floor(fromStart / 12);
+  const month = fromStart - year * 12 + 1;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const day = Math.min(parsed.date, lastDay);
+  return { ok: true, iso: dayToISO(Math.round(Date.UTC(year, month - 1, day) / 86400000)) };
+}
+
+/**
+ * The notice window 주택임대차보호법 제6조① describes, counted back from the lease end.
+ *
+ * The article reprinted in the Legal Aid Corporation's 2025 casebook (p.51) says the
+ * landlord's refusal has to come "임대차기간이 끝나기 6개월 전부터 2개월 전까지", and that
+ * the same deemed-renewal follows if the tenant "임대차기간이 끝나기 2개월 전까지" does not
+ * give notice. The desk shows both ends of that window and never decides for the visitor.
+ *
+ * :param endISO: The lease end date.
+ * :return: { ok, opens, closes, opensLong, closesLong } or a refusal.
+ */
+export function statuteNoticeWindow(endISO) {
+  const opens = shiftMonthsBack(endISO, 6);
+  const closes = shiftMonthsBack(endISO, 2);
+  if (!opens.ok || !closes.ok) {
+    return { ok: false, reason: opens.ok ? closes.reason : opens.reason };
+  }
+  return {
+    ok: true,
+    end: endISO,
+    opens: opens.iso,
+    closes: closes.iso,
+    opensLong: longDate(opens.iso),
+    closesLong: longDate(closes.iso),
+    monthsOpen: 6,
+    monthsClose: 2,
+  };
+}
+
+/**
+ * Put the visitor's own notice period next to the statutory window.
+ *
+ * A contract that says "30 days" produces a deadline later than the statutory close, and a
+ * later deadline is not a safer one: by then the lease may already have renewed itself.
+ *
+ * :param lease: A lease that passed checkLease.
+ * :param todayISO: Today as "YYYY-MM-DD".
+ * :return: { ok, contractDeadline, statutoryCloses, binding, daysLeft, contractIsLater, ... }.
+ */
+export function noticePlan(lease, todayISO) {
+  const today = parseDay(todayISO);
+  const end = parseDay(lease.end);
+  if (!today.ok || !end.ok) {
+    return { ok: false, reason: "Save your lease first: the notice window is counted from its end date." };
+  }
+  const window = statuteNoticeWindow(lease.end);
+  if (!window.ok) {
+    return window;
+  }
+  const contractDeadline = dayToISO(end.day - lease.noticeDays);
+  const contractDay = parseDay(contractDeadline).day;
+  const closesDay = parseDay(window.closes).day;
+  const binding = contractDay <= closesDay ? contractDeadline : window.closes;
+  const bindingDay = Math.min(contractDay, closesDay);
+  // A lease shorter than six months has a window that opens before it began, so the two
+  // deadlines cannot be read the same way. Say so instead of printing a date outside the term.
+  const start = lease.start ? parseDay(lease.start) : { ok: false };
+  const shortLease = start.ok ? end.day - start.day < 183 : false;
+  return {
+    ok: true,
+    contractDeadline,
+    contractDeadlineLong: longDate(contractDeadline),
+    statutoryOpens: window.opens,
+    statutoryOpenedLong: window.opensLong,
+    statutoryCloses: window.closes,
+    statutoryClosesLong: window.closesLong,
+    binding,
+    bindingLong: longDate(binding),
+    daysLeft: bindingDay - today.day,
+    contractIsLater: contractDay > closesDay,
+    shortLease,
+    gapDays: contractDay - closesDay,
+    endLong: longDate(lease.end),
+  };
+}
+
+/**
  * Give a date the way a person reads it, with its weekday.
  *
  * :param iso: A date string.

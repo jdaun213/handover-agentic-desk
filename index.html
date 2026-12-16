@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Handover — the move-out deposit desk</title>
   <meta name="description" content="A move-out plan built from your own lease: the dates, the notice letter, and a hashed record of what the other side said. An open agentic website: its agent runs in your browser on your own model key.">
+  <meta name="theme-color" content="#111827">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Handover — the move-out deposit desk">
+  <meta property="og:description" content="Half of Korea's housing-lease mediations are about getting the deposit back. Handover counts the dates from your own lease and asks the landlord's agent through the open agentic web.">
+  <meta property="og:image" content="assets/evidence/f1_queue_and_share.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
@@ -12,12 +18,14 @@
   <script type="module" src="site.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#lease">Skip to your lease</a>
   <header class="site-header">
     <a class="wordmark" href="./">
       <span class="mark" aria-hidden="true">H</span>
       <span>Handover</span>
     </a>
     <nav aria-label="Sections">
+      <a href="#case">The case</a>
       <a href="#lease">Lease</a>
       <a href="#timeline">Timeline</a>
       <a href="#checklist">Checklist</a>
@@ -42,6 +50,116 @@
         <a class="button" href="#assistant">Ask the assistant</a>
       </div>
       <p class="hero-note">Two agents, two websites, one question: this desk's assistant can ask the landlord's own agent for the inspection and the return plan.</p>
+    </section>
+
+    <section id="case" class="panel case-panel" aria-labelledby="case-heading">
+      <div class="panel-head">
+        <h2 id="case-heading">Why a deposit desk</h2>
+        <p class="muted">Two official documents, counted here rather than assumed.</p>
+      </div>
+      <p class="lede-left">
+        In Korea the deposit is not a small insurance payment: it is often most of a household's
+        savings, handed over two years before it comes back. When it does not come back, the
+        tenant can file for mediation at a committee the Ministry of Justice set up for exactly
+        this. The published records of that committee say what the queue looks like.
+      </p>
+      <div class="stat-row" role="list">
+        <div class="stat" role="listitem">
+          <span class="stat-number" id="ev-filed-2025">1,812</span>
+          <span class="stat-label">housing-lease mediations filed in 2025</span>
+        </div>
+        <div class="stat" role="listitem">
+          <span class="stat-number accent" id="ev-deposit-2025">924 · 51.0%</span>
+          <span class="stat-label">of them about getting the deposit (or the home) back</span>
+        </div>
+        <div class="stat" role="listitem">
+          <span class="stat-number" id="ev-tenant-2024">88.3%</span>
+          <span class="stat-label">of deposit cases are filed by the tenant, not the landlord</span>
+        </div>
+        <div class="stat" role="listitem">
+          <span class="stat-number" id="ev-dismissed-2025">46.2%</span>
+          <span class="stat-label">of 2025 closures were dismissals, most often because the other side would not take part</span>
+        </div>
+      </div>
+
+      <figure class="evidence-figure">
+        <img src="assets/evidence/f1_queue_and_share.png" width="1280" height="800"
+             alt="Bar chart of housing-lease mediations filed each year from 2017 to 2025, with a lower panel showing the deposit-return share rising from 41.8 percent in 2021 to 51.0 percent in 2025.">
+        <figcaption>
+          The queue roughly doubled after the committees opened in 2017, and the deposit-return
+          share of it grew from 41.8% (2021) to 57.5% (2024) before settling at 51.0% (2025).
+          A two-proportion test puts that rise well outside chance (z = 5.46, p = 6.0 × 10⁻⁸).
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-figure">
+        <img src="assets/evidence/f2_types_2025.png" width="1280" height="660"
+             alt="Horizontal bar chart of 2025 mediations by dispute type; deposit or home returned leads at 924 filings, ahead of repair duty at 242 and damages at 209.">
+        <figcaption>
+          One category is larger than the next three combined. That is why this site is about one
+          question — <em>when</em> the deposit is due and <em>what</em> the other side said — and
+          not a general legal assistant.
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-figure">
+        <img src="assets/evidence/f4_who_files.png" width="1280" height="660"
+             alt="Horizontal bar chart of 2024 filings by category and party: the deposit-return category has 762 tenant filings against 101 landlord filings, while rent-change cases are filed mostly by landlords.">
+        <figcaption>
+          The deposit queue is a tenant queue: 762 of 863 deposit cases in 2024 were filed by the
+          tenant (χ² = 81.0 against the other categories, p = 1.7 × 10⁻¹⁹). Rent changes, by
+          contrast, are filed mostly by landlords — the site is built for the side that waits.
+        </figcaption>
+      </figure>
+
+      <figure class="evidence-figure">
+        <img src="assets/evidence/f3_outcomes.png" width="1280" height="620"
+             alt="Stacked bars of how mediations closed each year from 2017 to 2025: since 2020 dismissed cases are the largest single band, reaching 46.2 percent of 2025 closures.">
+        <figcaption>
+          Filing is not the same as resolving. Since 2020 the largest single outcome has been
+          dismissal, and in 2025 only 34.5% of closures ended with a settlement or a compromise
+          (163 cases were still open). A dated, written record is what a tenant has left when the
+          other side stops answering.
+        </figcaption>
+      </figure>
+
+      <div class="method">
+        <h3>How these numbers were produced</h3>
+        <ul id="ev-sources" class="sources"></ul>
+        <ul>
+          <li>
+            <strong>Source A</strong> — 주택임대차분쟁조정위원회 · 대한법률구조공단,
+            <a href="https://www.hldcc.or.kr/hp/li/statHldccRetunDetail.do" rel="noreferrer noopener" target="_blank">임대차분쟁조정실적</a>,
+            tables A1 (2017–2025) and A2 (2021–2025), retrieved 2026-12-16.
+          </li>
+          <li>
+            <strong>Source B</strong> — 대한법률구조공단,
+            <a href="https://www.hldcc.or.kr/hp/li/arrCaseDetail.do?bbsSn=1831" rel="noreferrer noopener" target="_blank">『2025 주택 및 상가건물임대차분쟁 조정사례집』</a>
+            (2025-09), 세부사건별 조정성립 현황, pp.28–29 and 84–85.
+          </li>
+          <li>
+            <strong>Cross-check</strong> — the live table and the printed casebook are separate
+            publications of the same institution. Their type-by-type rows agree on <strong>20 of 20</strong>
+            category-year pairs for 2023 and 2024, and the casebook's 2025 first-half figure
+            (825 filings) sits under the full-year figure (1,812), as it must.
+          </li>
+          <li>
+            <strong>Arithmetic</strong> — every figure above is recomputed in
+            <code>js/evidence.js</code> from the counts, and the counts are re-read from both
+            documents by a script that fails on any mismatch, so no number is typed in twice.
+          </li>
+        </ul>
+        <h3>What these numbers are not</h3>
+        <ul>
+          <li>Not a count of every deposit dispute — only the ones that reached a public committee.</li>
+          <li>2017 is a partial year: the committees opened in May and July 2017.</li>
+          <li>
+            Closures (조정성립 · 화해취하 · 각하) include cases carried over from the year before,
+            so closure shares are shares of what closed, not of what was filed that year.
+          </li>
+          <li>2025 first-half rows in the casebook are printed as such and are not annualised.</li>
+        </ul>
+      </div>
     </section>
 
     <section id="lease" class="panel" aria-labelledby="lease-heading">
@@ -107,6 +225,22 @@
         <h2 id="timeline-heading">2 · The timeline</h2>
         <p id="timeline-summary" class="muted"></p>
       </div>
+      <div id="statute-callout" class="statute">
+        <h3>The clock the law counts, next to the clock your contract counts</h3>
+        <p id="statute-line" class="muted">Save a lease and the abstract window below becomes your own dates.</p>
+        <ul id="statute-dates" class="statute-dates"></ul>
+        <p id="statute-warning" class="warning" hidden></p>
+        <figure class="evidence-figure tight">
+          <img src="assets/evidence/f5_statutory_window.png" width="1280" height="440"
+               alt="Timeline showing, for a lease ending 2027-02-28, the Article 6(1) window opening 2026-08-28 and the tenant's notice falling due 2026-12-28, 32 days before a 30-day contract notice would fall due.">
+          <figcaption>
+            주택임대차보호법 제6조① (quoted in Source B, p.51): the landlord's refusal has to
+            come between six and two months before the end, and the tenant's own notice is due by
+            two months before the end. A contract clause of “30 days” lands <em>after</em> that
+            window — later is not safer. This is date arithmetic, not legal advice.
+          </figcaption>
+        </figure>
+      </div>
       <div class="timeline">
         <div class="row head" aria-hidden="true">
           <span class="when">When</span><span class="what">What</span><span class="date">Date</span><span class="note">Why</span>
@@ -153,6 +287,11 @@
       <div class="hero-actions">
         <button class="button primary" id="ask-office" type="button">Put the question in the chat</button>
         <a class="button quiet" href="landlord/" target="_blank" rel="noopener">Open the landlord's page</a>
+      </div>
+      <div class="payload">
+        <h3>What leaves this page</h3>
+        <p class="muted">The request is built from an allowlist, not from your saved lease. This is the whole of it:</p>
+        <pre id="payload-preview" class="payload-json">Save a lease to see the exact request.</pre>
       </div>
       <p class="fineprint">
         The office below is a demo landlord with its own agentic page. When the assistant asks it,

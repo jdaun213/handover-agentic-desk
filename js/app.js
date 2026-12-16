@@ -10,11 +10,40 @@ import {
   formatMoney,
   hashEntry,
   letterText,
+  noticePlan,
   parseDay,
   relativeDays,
   verifyChain,
   LANDLORD_PUBLIC,
 } from "./desk.js";
+import { headline, SOURCES } from "./evidence.js";
+import { createRequest, describeRequest, previewJSON } from "../community/consent-kit/consent-kit.js";
+
+/**
+ * What a request to the landlord's office may carry. Anything not named here cannot leave
+ * the page, whatever the visitor has saved: the deposit, the name and the account are not on
+ * the list, so they are not in the request.
+ */
+export const PARTNER_ALLOWLIST = ["moveOutDate", "premises", "question"];
+
+/** The question the desk asks the office, built only from the allow-listed fields. */
+export function partnerRequest(lease, timeline) {
+  const source = {
+    moveOutDate: timeline && timeline.ok ? timeline.rows.find((row) => row.key === "handover").date : lease.end,
+    premises: lease.unit,
+    question: "When can we inspect, and when is the deposit returned?",
+    deposit: lease.deposit,
+    landlord: lease.landlord,
+    currency: lease.currency,
+  };
+  return createRequest({
+    host: LANDLORD_PUBLIC.name,
+    action: "inspection_and_return_plan",
+    purpose: "Book the move-out inspection and learn the deposit return date.",
+    source,
+    allowlist: PARTNER_ALLOWLIST,
+  });
+}
 
 /** Where the visitor's own data is kept: this browser only, never sent anywhere. */
 const STORE_KEY = "handover.desk.v1";
@@ -408,6 +437,9 @@ export class DeskPage {
     const timeline = this.timeline();
     const lease = this.state.lease;
 
+    this.renderEvidence();
+    this.renderStatute(lease, today);
+
     setText("today-line", `Today is ${today}. Everything here stays in this browser.`);
     setText("lease-status", lease ? `Saved: ${formatMoney(lease.deposit, lease.currency)}, ${lease.start} to ${lease.end}.` : "No lease saved yet.");
 
@@ -534,8 +566,97 @@ export class DeskPage {
     );
     if (this.state.lease) {
       setText("other-side-ready", `Your handover date is ${timeline.ok ? timeline.rows.find((row) => row.key === "handover").dateLong : "not set"}.`);
+      const request = partnerRequest(this.state.lease, timeline);
+      setText("payload-preview", `${previewJSON(request.request.payload)}\n\n// ${describeRequest(request.request)}`);
     } else {
       setText("other-side-ready", "Save a lease to give the question a date.");
+      setText("payload-preview", "Save a lease to see the exact request.");
+    }
+  }
+
+  /**
+   * Print the headline evidence, read from js/evidence.js rather than from the page.
+   *
+   * Every number here is computed from the published counts in that module, so the page and
+   * the tests cannot drift apart.
+   */
+  renderEvidence() {
+    const numbers = headline();
+    const percent = (value) => `${(value * 100).toFixed(1)}%`;
+    setText("ev-filed-2025", numbers.filed2025.toLocaleString("en-US"));
+    setText("ev-deposit-2025", `${numbers.deposit2025.toLocaleString("en-US")} · ${percent(numbers.depositShare2025)}`);
+    setText("ev-tenant-2024", percent(numbers.tenantShareDeposit2024));
+    setText("ev-dismissed-2025", percent(numbers.dismissalShare2025));
+    const sources = byId("ev-sources");
+    if (sources && !sources.childElementCount) {
+      for (const source of SOURCES) {
+        const item = document.createElement("li");
+        item.textContent = `${source.id} · ${source.publisher} — ${source.title} (retrieved ${source.retrieved})`;
+        sources.append(item);
+      }
+    }
+  }
+
+  /**
+   * Show the statutory notice window next to the deadline the contract sets.
+   *
+   * :param lease: The saved lease, or null.
+   * :param today: Today as YYYY-MM-DD.
+   */
+  renderStatute(lease, today) {
+    const list = byId("statute-dates");
+    const warning = byId("statute-warning");
+    if (!list || !warning) {
+      return;
+    }
+    list.replaceChildren();
+    warning.hidden = true;
+    warning.textContent = "";
+
+    const reference = lease || { ...DEFAULT_LEASE, end: "2027-02-28", noticeDays: 30 };
+    const plan = noticePlan(reference, today);
+    if (!plan.ok) {
+      setText("statute-line", "Save a lease and the abstract window below becomes your own dates.");
+      return;
+    }
+    setText(
+      "statute-line",
+      lease
+        ? `For your lease ending ${plan.endLong}: the contract asks for ${reference.noticeDays} days, the statute draws a longer window. The earlier date binds.`
+        : `An example, a lease ending ${plan.endLong} with a 30-day contract clause. Save your lease and these become your dates.`,
+    );
+    const rows = [
+      ["Contract deadline", plan.contractDeadlineLong, `${reference.noticeDays} days before the end, as your contract sets it`],
+      ["Statutory window opens", plan.statutoryOpenedLong, "six months before the end (주택임대차보호법 제6조①)"],
+      ["Your notice falls due", plan.statutoryClosesLong, "two months before the end — the date that binds if the contract is shorter"],
+    ];
+    for (const [label, date, note] of rows) {
+      const item = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = label;
+      const when = document.createElement("span");
+      when.className = "statute-date";
+      when.textContent = date;
+      const why = document.createElement("span");
+      why.className = "muted";
+      why.textContent = note;
+      item.append(strong, when, why);
+      if (plan.daysLeft < 0 && label.startsWith("Your notice")) {
+        item.className = "past";
+      }
+      list.append(item);
+    }
+    if (plan.shortLease) {
+      warning.hidden = false;
+      warning.className = "warning neutral";
+      warning.textContent = "This lease is shorter than six months, so the statutory window opens before the term began. Your contract's own clause is the one to read here — ask the mediation office (132) how it applies.";
+    } else if (plan.contractIsLater) {
+      warning.hidden = false;
+      warning.textContent = `Heads up: a ${reference.noticeDays}-day contract deadline (${plan.contractDeadlineLong}) lands ${plan.gapDays} days after the statutory window closes. Later is not safer — by then the lease may already have renewed itself on the same terms. Check the clause with the mediation office before you rely on it.`;
+    } else if (plan.daysLeft >= 0) {
+      warning.hidden = false;
+      warning.className = "warning neutral";
+      warning.textContent = `${plan.daysLeft} days left before the binding date, ${plan.bindingLong}.`;
     }
   }
 }

@@ -8,6 +8,7 @@
 import { App } from "./js/app.js";
 import { CHECKLIST } from "./js/desk.js";
 import { relativeDays } from "./js/desk.js";
+import { noticePlan } from "./js/desk.js";
 
 /**
  * Describes the desk's operations as actions the agents can call.
@@ -23,6 +24,7 @@ class SiteActions {
     actions.register(SiteActions.setLeaseAction());
     actions.register(SiteActions.tickAction());
     actions.register(SiteActions.timelineAction());
+    actions.register(SiteActions.noticeWindowAction());
     actions.register(SiteActions.letterAction());
     actions.register(SiteActions.recordAction());
   }
@@ -164,6 +166,66 @@ class SiteActions {
     } finally {
       page.state.lease = saved;
     }
+  }
+
+  /**
+   * The statutory notice window next to the contract's own deadline.
+   *
+   * :return: The action definition.
+   */
+  static noticeWindowAction() {
+    return {
+      name: "get_notice_window",
+      description:
+        "Read the two deadlines that decide whether a lease renews by itself: the deadline the visitor's contract sets (lease end minus the notice days), and the window 주택임대차보호법 제6조① describes (six months to two months before the end, with the tenant's own notice due two months before). Give a lease end to ask about another date, or omit it for the saved lease. Returns both deadlines, which one binds, and how many days are left. Changes nothing, and gives no legal advice.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          end: { type: "string", minLength: 10, maxLength: 10, description: "Lease end to ask about, YYYY-MM-DD. Default: the saved lease." },
+          noticeDays: { type: "integer", minimum: 0, maximum: 180, description: "Notice days in the contract. Default: the saved lease's." },
+        },
+      },
+      execute: (args) => SiteActions.noticeWindow(args),
+    };
+  }
+
+  /**
+   * Work the notice window out through the page's own functions, without changing the page.
+   *
+   * :param args: end and noticeDays, both optional.
+   * :return: The window, or a refusal.
+   */
+  static noticeWindow(args) {
+    const page = App.page;
+    const saved = page.state.lease;
+    const end = (args && args.end) || (saved && saved.end);
+    if (!end) {
+      return { ok: false, reason: "No lease is saved. Ask the visitor for the lease end, or give one." };
+    }
+    const noticeDays = args && args.noticeDays !== undefined ? args.noticeDays : saved ? saved.noticeDays : 30;
+    const plan = noticePlan({ end, noticeDays }, page.clock());
+    if (!plan.ok) {
+      return plan;
+    }
+    return {
+      ok: true,
+      today: page.clock(),
+      leaseEnd: end,
+      contractNoticeDays: noticeDays,
+      contractDeadline: plan.contractDeadline,
+      statuteWindow: `${plan.statutoryOpens} to ${plan.statutoryCloses}`,
+      tenantNoticeDue: plan.statutoryCloses,
+      bindingDeadline: plan.binding,
+      daysLeft: plan.daysLeft,
+      when: relativeDays(plan.daysLeft),
+      contractLandsAfterStatute: plan.contractIsLater,
+      gapDays: plan.gapDays,
+      note: plan.contractIsLater
+        ? `The contract's ${noticeDays}-day deadline (${plan.contractDeadline}) falls after the statutory window closes (${plan.statutoryCloses}). A later deadline is not a safer one: by then the lease may already have renewed.`
+        : "The contract's deadline falls inside the statutory window, so it binds first.",
+    };
   }
 
   /**
